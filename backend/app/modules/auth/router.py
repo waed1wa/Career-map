@@ -74,11 +74,19 @@ def login(data: LoginIn, service: ServiceDep) -> TokenOut:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, str(error)) from error
 
 
-@router.get("/me")
-def me(service: ServiceDep, authorization: Annotated[str | None, Header()] = None) -> UserOut:
+def current_user(service: ServiceDep, authorization: Annotated[str | None, Header()] = None) -> User:
+    """Зависимость для других модулей: кто делает запрос. Нет токена или он плохой — 401."""
     if not authorization or not authorization.startswith("Bearer "):
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Нужно войти")
     try:
-        return _out(service.current_user(authorization.removeprefix("Bearer ")))
+        return service.current_user(authorization.removeprefix("Bearer "))
     except AuthError as error:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, str(error)) from error
+
+
+CurrentUser = Annotated[User, Depends(current_user)]
+
+
+@router.get("/me")
+def me(user: CurrentUser) -> UserOut:
+    return _out(user)
