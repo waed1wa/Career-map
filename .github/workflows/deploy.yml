@@ -1,0 +1,47 @@
+# Автоматическая выкладка на стенд: после зелёного CI на master.
+# Нужны секреты репозитория (Settings → Secrets and variables → Actions), см. docs/deploy.md:
+#   DEPLOY_HOST, DEPLOY_USER, DEPLOY_SSH_KEY, DEPLOY_KNOWN_HOSTS, DEPLOY_PATH, DEPLOY_DOMAIN
+name: Deploy
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [master]
+
+concurrency: deploy  # две выкладки одновременно не запускаем
+
+jobs:
+  deploy:
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ключ для входа на сервер
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.DEPLOY_SSH_KEY }}" > ~/.ssh/id_deploy
+          chmod 600 ~/.ssh/id_deploy
+          echo "${{ secrets.DEPLOY_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
+
+      - name: Выкладка
+        env:
+          SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          ssh -i ~/.ssh/id_deploy "${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }}" "
+            set -e
+            cd '${{ secrets.DEPLOY_PATH }}'
+            git fetch origin master
+            git checkout --force $SHA
+            docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+            docker image prune -f
+          "
+
+      - name: Проверка, что стенд живой
+        run: |
+          for i in $(seq 1 30); do
+            if curl -fsS "https://${{ secrets.DEPLOY_DOMAIN }}/api/health" | grep -q '"status":"ok"'; then
+              echo "Стенд отвечает"; exit 0
+            fi
+            sleep 10
+          done
+          echo "Стенд не ответил за 5 минут"; exit 1
