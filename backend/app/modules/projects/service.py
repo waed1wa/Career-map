@@ -2,10 +2,10 @@
 
 from collections.abc import Callable
 from datetime import UTC, datetime
-from uuid import UUID
+from uuid import UUID, uuid4
 
-from app.modules.auth.domain import User
-from app.modules.projects.domain import Application, Project, ProjectError
+from app.modules.auth.domain import Role, User
+from app.modules.projects.domain import Application, Project, ProjectError, check_project
 from app.modules.projects.ports import ApplicationRepository, ProjectRepository
 
 
@@ -35,13 +35,33 @@ class ProjectService:
         self._clock = clock
 
     def create(self, user: User, title: str, description: str, skills: list[str]) -> Project:
-        raise NotImplementedError
+        if user.role != Role.ORGANIZER:
+            raise ProjectAccessError("Создавать проекты могут только организаторы")
+        title, description, clean_skills = check_project(title, description, skills, self._known_skills)
+        project = Project(uuid4(), user.id, title, description, clean_skills, created_at=self._clock())
+        self._projects.add(project)
+        return project
 
     def list_open(self) -> list[Project]:
-        raise NotImplementedError
+        return self._projects.list_open()
 
     def get(self, project_id: UUID) -> Project:
-        raise NotImplementedError
+        project = self._projects.get(project_id)
+        if project is None:
+            raise ProjectNotFoundError("Такого проекта нет")
+        return project
 
     def apply(self, user: User, project_id: UUID) -> Application:
-        raise NotImplementedError
+        """Срок ответа организатора (+7 дней) ставится сразу при подаче — инвариант из архитектуры."""
+        if user.role != Role.STUDENT:
+            raise ProjectAccessError("Подавать заявки могут только студенты")
+        project = self.get(project_id)
+        if not project.is_open:
+            raise ProjectError("Набор в проект закрыт")
+        if self._applications.find(str(user.id), str(project.id)) is not None:
+            raise AlreadyAppliedError("Вы уже подали заявку на этот проект")
+        application = Application(
+            student_id=str(user.id), project_id=str(project.id), submitted_at=self._clock()
+        )
+        self._applications.add(application)
+        return application

@@ -48,7 +48,20 @@ def check_project(
     title: str, description: str, skills: list[str], known_skills: set[str]
 ) -> tuple[str, str, tuple[str, ...]]:
     """Проверяет поля проекта и возвращает их очищенными."""
-    raise NotImplementedError
+    title, description = title.strip(), description.strip()
+    if not TITLE_MIN <= len(title) <= TITLE_MAX:
+        raise ProjectError(f"Название — от {TITLE_MIN} до {TITLE_MAX} символов")
+    if not DESCRIPTION_MIN <= len(description) <= DESCRIPTION_MAX:
+        raise ProjectError(
+            f"Описание — от {DESCRIPTION_MIN} до {DESCRIPTION_MAX} символов: что делаем и кого ищем"
+        )
+    unique = tuple(dict.fromkeys(skills))  # повторы убираем, порядок сохраняем
+    if not SKILLS_MIN <= len(unique) <= SKILLS_MAX:
+        raise ProjectError(f"Укажите от {SKILLS_MIN} до {SKILLS_MAX} навыков, которые нужны в проекте")
+    unknown = [s for s in unique if s not in known_skills]
+    if unknown:
+        raise ProjectError(f"Таких навыков нет в справочнике: {', '.join(unknown)}")
+    return title, description, unique
 
 
 @dataclass
