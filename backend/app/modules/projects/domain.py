@@ -1,12 +1,18 @@
-"""Заявка на проект. Здесь живут два инварианта из архитектуры:
+"""Проект и заявка на проект. Здесь живут инварианты из архитектуры:
 
 1. Отказ только с причиной.
 2. За 7 дней организатор отвечает, иначе заявка «просрочена». На 5-й день — напоминание.
+3. У проекта есть название, описание и навыки только из справочника — по ним считаем совпадение.
 """
 
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from enum import StrEnum
+from uuid import UUID, uuid4
+
+TITLE_MIN, TITLE_MAX = 3, 120
+DESCRIPTION_MIN, DESCRIPTION_MAX = 20, 2000
+SKILLS_MIN, SKILLS_MAX = 1, 10
 
 REMINDER_AFTER = timedelta(days=5)
 DEADLINE_AFTER = timedelta(days=7)
@@ -23,6 +29,28 @@ class ApplicationError(Exception):
     """Нарушено правило заявки."""
 
 
+class ProjectError(ValueError):
+    """Проект заполнен не по правилам. Текст показываем организатору."""
+
+
+@dataclass(frozen=True)
+class Project:
+    id: UUID
+    organizer_id: UUID
+    title: str
+    description: str
+    skills: tuple[str, ...]  # id навыков из справочника
+    created_at: datetime
+    is_open: bool = True
+
+
+def check_project(
+    title: str, description: str, skills: list[str], known_skills: set[str]
+) -> tuple[str, str, tuple[str, ...]]:
+    """Проверяет поля проекта и возвращает их очищенными."""
+    raise NotImplementedError
+
+
 @dataclass
 class Application:
     student_id: str
@@ -31,6 +59,7 @@ class Application:
     status: ApplicationStatus = ApplicationStatus.SUBMITTED
     reject_reason: str | None = None
     reminder_sent: bool = field(default=False)
+    id: UUID = field(default_factory=uuid4)
 
     @property
     def deadline(self) -> datetime:
