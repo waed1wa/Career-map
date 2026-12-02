@@ -4,7 +4,7 @@ name: CI
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [master]  # основная ветка у нас master — с main CI после слияния не запускался
 
 jobs:
   backend:

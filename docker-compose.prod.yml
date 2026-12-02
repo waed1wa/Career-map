@@ -1,0 +1,38 @@
+# Стенд (сервер в РФ). Запуск поверх основного файла:
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+#
+# Отличия от локального запуска:
+# - наружу смотрит только proxy (80 и 443), базы, очередь, MinIO и API закрыты от интернета;
+# - HTTPS — сертификат Let's Encrypt, его получает certbot на сервере (docs/deploy.md);
+# - контейнеры сами поднимаются после перезагрузки сервера.
+
+services:
+  db:
+    ports: !reset []
+    restart: unless-stopped
+  redis:
+    ports: !reset []
+    restart: unless-stopped
+  minio:
+    ports: !reset []
+    restart: unless-stopped
+  api:
+    ports: !reset []
+    restart: unless-stopped
+  worker:
+    restart: unless-stopped
+  beat:
+    restart: unless-stopped
+  web:
+    ports: !reset []
+    restart: unless-stopped
+
+  proxy:
+    image: nginx:1.27-alpine
+    ports: ["80:80", "443:443"]
+    volumes:
+      - ./deploy/nginx/edge.conf:/etc/nginx/conf.d/default.conf:ro
+      - /etc/letsencrypt:/etc/letsencrypt:ro
+      - ./deploy/certbot-www:/var/www/certbot:ro
+    depends_on: [web]
+    restart: unless-stopped
