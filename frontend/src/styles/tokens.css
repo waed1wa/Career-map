@@ -83,3 +83,44 @@ h3 { font-size: 17px; }
 .add-skill { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: var(--gap); }
 .add-skill label { font-weight: 600; width: 100%; }
 .add-skill select { font: inherit; padding: 8px; border: 1px solid var(--c-line); border-radius: 8px; max-width: 100%; }
+
+/* Экран карты: вертикальная дорожка шагов */
+.notice { margin-bottom: var(--gap); }
+.progress { margin-bottom: var(--gap); }
+.progress__bar { height: 8px; background: var(--c-line); border-radius: 4px; overflow: hidden; }
+.progress__bar span { display: block; height: 100%; background: var(--c-primary); }
+.path { list-style: none; padding: 0; margin: 0; }
+.path__step { position: relative; padding-left: 0; }
+/* линия между кружками — «стрелка порядка» */
+.path__step:not(:last-child)::before {
+  content: ""; position: absolute; left: 33px; top: 52px; bottom: -4px; width: 2px; background: var(--c-line);
+}
+.path__step--done:not(:last-child)::before { background: #9fd3ae; }
+.path__head {
+  width: 100%; display: flex; align-items: center; gap: 12px; text-align: left; font: inherit; color: inherit;
+  background: var(--c-card); border: 1px solid var(--c-line); border-radius: var(--radius);
+  padding: 12px 16px; margin-bottom: 12px; cursor: pointer;
+}
+.path__head:focus-visible { outline: 2px solid var(--c-primary); outline-offset: 2px; }
+.path__num {
+  flex: 0 0 36px; height: 36px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--c-line); font-weight: 700;
+}
+.path__title { flex: 1; font-weight: 600; }
+.path__badge { font-size: 12px; font-weight: 600; color: var(--c-muted); }
+.path__step--done .path__num { background: #cfe8d6; }
+.path__step--done .path__title { color: var(--c-muted); }
+.path__step--current .path__head { border-color: var(--c-primary); box-shadow: 0 0 0 2px rgba(47, 111, 237, .15); }
+.path__step--current .path__num { background: var(--c-primary); color: #fff; }
+.path__step--current .path__badge { color: var(--c-primary); }
+.path__card {
+  position: relative; z-index: 1; /* линия дорожки уходит под карточку, а не через текст */
+  margin: -4px 0 16px 48px; padding: 12px 16px; background: var(--c-card);
+  border-left: 3px solid var(--c-primary); border-radius: 0 var(--radius) var(--radius) 0;
+}
+.path__card h3 { font-size: 15px; margin-top: 8px; }
+.path__card p { margin: 4px 0 8px; }
+@media (max-width: 480px) {
+  .path__card { margin-left: 0; }
+  .path__head { gap: 10px; padding: 12px; }
+}
