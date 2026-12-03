@@ -10,10 +10,11 @@ import logging
 from celery import Celery
 
 from app.core.config import get_settings
+from app.integrations.llm.explain_cache import CachedExplainer, RedisCache
 from app.integrations.llm.gateway import build_gateway
 from app.modules.career_map.builder import MapBuilder
-from app.modules.career_map.demo_catalog import DemoCatalog
 from app.modules.career_map.domain import SkillId
+from app.modules.career_map.serialize import map_to_dict
 from app.modules.catalog.repository import get_catalog
 from app.modules.profile.job_status import found_to_dict
 from app.modules.profile.llm_skills import SkillReader
@@ -37,10 +38,14 @@ celery_app.conf.update(
 
 @celery_app.task(name="app.worker.build_map")
 def build_map(profession_id: str, skills: list[str]) -> dict[str, object]:
-    """Строит карту в фоне, чтобы API не ждал LLM (НФТ: карта за 30 секунд)."""
-    builder = MapBuilder(DemoCatalog(), build_gateway())
-    career_map = builder.build(profession_id, {SkillId(s) for s in skills})
-    return {"profession_id": career_map.profession_id, "steps": [s.skill.value for s in career_map.steps]}
+    """Строит карту в фоне, чтобы API не ждал LLM (НФТ: карта за 30 секунд).
+
+    Шаги и материалы — из справочника, пояснения — из кэша в Redis или от LLM (Р-5).
+    """
+    catalog = get_catalog()
+    explainer = CachedExplainer(build_gateway(), RedisCache(settings.redis_url))
+    career_map = MapBuilder(catalog, explainer).build(profession_id, {SkillId(s) for s in skills})
+    return map_to_dict(career_map, catalog.profession(profession_id).title)
 
 
 @celery_app.task(name="app.worker.parse_resume")
