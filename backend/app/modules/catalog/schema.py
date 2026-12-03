@@ -25,12 +25,19 @@ class _Frozen(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
 
 
+class MaterialData(_Frozen):
+    title: str = Field(min_length=1)
+    url: str = Field(pattern=r"^https://\S+$")  # только https: на стенде страница открыта по HTTPS
+    kind: str = Field(default="free", pattern=r"^(free|paid|partner)$")
+
+
 class SkillData(_Frozen):
     id: str = Field(pattern=_ID.pattern)
     title: str = Field(min_length=1)
     why: str = Field(min_length=1)  # «зачем этот шаг» — без него студент не понимает, зачем учить
     prerequisites: list[str] = Field(default_factory=list)
     aliases: list[str] = Field(default_factory=list)  # как навык пишут в резюме: «postgresql» → sql
+    materials: list[MaterialData] = Field(default_factory=list)
 
     @model_validator(mode="after")
     def _check_aliases(self) -> "SkillData":

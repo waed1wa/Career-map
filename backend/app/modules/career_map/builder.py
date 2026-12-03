@@ -96,7 +96,11 @@ class MapBuilder:
                 status, current_set = StepStatus.CURRENT, True
             else:
                 status = StepStatus.TODO
-            steps.append(MapStep(order=i, skill=s.skill, title=s.title, status=status, why=s.why))
+            steps.append(
+                MapStep(
+                    order=i, skill=s.skill, title=s.title, status=status, why=s.why, materials=s.materials
+                )
+            )
 
         career_map = CareerMap(profession_id=profession_id, steps=steps)
         self._add_explanations(career_map)

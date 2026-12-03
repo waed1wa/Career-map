@@ -18,11 +18,25 @@ class SkillId:
             raise ValueError("SkillId не может быть пустым")
 
 
+class MaterialKind(StrEnum):
+    FREE = "free"
+    PAID = "paid"  # платные помечаем явно — студент должен знать заранее
+    PARTNER = "partner"  # партнёрские тоже: это реклама, а не наш совет
+
+
+@dataclass(frozen=True)
+class Material:
+    title: str
+    url: str
+    kind: MaterialKind = MaterialKind.FREE
+
+
 @dataclass(frozen=True)
 class RequiredSkill:
     skill: SkillId
     title: str
     why: str = ""  # «Зачем этот шаг» из справочника; LLM может переписать пояснение, но не шаг
+    materials: tuple[Material, ...] = ()  # только из справочника — LLM ссылки не подбирает (Р-3)
 
 
 class StepStatus(StrEnum):
@@ -39,6 +53,7 @@ class MapStep:
     status: StepStatus
     why: str = ""
     explanation: str | None = None  # текст от LLM, может отсутствовать
+    materials: tuple[Material, ...] = ()
 
 
 @dataclass
