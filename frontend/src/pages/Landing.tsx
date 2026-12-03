@@ -1,8 +1,10 @@
 import { DemoMap } from "../components/DemoMap";
 
+type Props = { onStart: () => void };
+
 // Лендинг: сначала показываем карту, потом просим регистрацию.
 // Это вывод из интервью: студенты не хотят заполнять анкету, пока не увидят результат.
-export function Landing() {
+export function Landing({ onStart }: Props) {
   return (
     <main className="page">
       <header className="hero">
@@ -12,7 +14,7 @@ export function Landing() {
           Загрузите резюме или ответьте на 6 вопросов. Мы сравним ваши навыки с вакансиями и соберём карту на
           6–8 шагов с материалами и проектами.
         </p>
-        <button className="btn" type="button" disabled title="Появится на неделе 1">
+        <button className="btn" type="button" onClick={onStart}>
           Построить свою карту
         </button>
       </header>
