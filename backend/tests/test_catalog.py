@@ -70,6 +70,19 @@ def test_every_skill_except_resume_has_aliases():
     assert without == {"resume"}
 
 
+def test_every_skill_except_resume_has_materials():
+    """Шаг без материалов — студент не знает, с чего начать. Для «Резюме и откликов» подберём позже."""
+    without = {s.id for s in load_catalog().skills() if not s.materials}
+
+    assert without == {"resume"}
+
+
+def test_materials_reach_the_map():
+    step = MapBuilder(load_catalog()).build("backend-junior", set()).steps[0]
+
+    assert step.materials and step.materials[0].url.startswith("https://")
+
+
 def test_why_can_differ_by_profession():
     catalog = load_catalog()
     backend = {s.skill.value: s.why for s in catalog.required_skills("backend-junior")}
@@ -149,6 +162,16 @@ BROKEN = {
     "alias_with_bad_symbols": (
         lambda d: skill(d, "sql")["aliases"].append("sql;drop"),
         "недопустимые символы",
+    ),
+    "material_without_https": (
+        lambda d: skill(d, "git")["materials"].append({"title": "Курс", "url": "http://example.com"}),
+        "should match pattern",
+    ),
+    "material_unknown_kind": (
+        lambda d: skill(d, "git")["materials"].append(
+            {"title": "Курс", "url": "https://x.ru", "kind": "gift"}
+        ),
+        "should match pattern",
     ),
     "duplicate_skill_in_profession": (
         lambda d: d["professions"][1]["skills"].append("git"),

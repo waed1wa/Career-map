@@ -7,7 +7,7 @@
 from functools import lru_cache
 from pathlib import Path
 
-from app.modules.career_map.domain import RequiredSkill, SkillId
+from app.modules.career_map.domain import Material, MaterialKind, RequiredSkill, SkillId
 from app.modules.catalog.schema import CatalogData, ProfessionData, SkillData
 
 CATALOG_FILE = Path(__file__).parent / "data" / "catalog.json"
@@ -33,6 +33,9 @@ class FileCatalog:
                 skill=SkillId(skill_id),
                 title=self._skills[skill_id].title,
                 why=profession.why_overrides.get(skill_id, self._skills[skill_id].why),
+                materials=tuple(
+                    Material(m.title, m.url, MaterialKind(m.kind)) for m in self._skills[skill_id].materials
+                ),
             )
             for skill_id in profession.skills
         ]
