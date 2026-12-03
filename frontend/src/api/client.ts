@@ -15,6 +15,7 @@ export type MapStep = {
   title: string;
   status: StepStatus;
   why: string;
+  explanation?: string | null; // пояснение от LLM, может не прийти (LLM недоступна)
 };
 
 export type CareerMap = {

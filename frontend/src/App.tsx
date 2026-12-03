@@ -4,6 +4,7 @@ import { getHealth, type Health } from "./api/client";
 import { fromList, fromResume, type ReviewItem } from "./lib/skillsReview";
 import { EntryChoice } from "./pages/EntryChoice";
 import { Landing } from "./pages/Landing";
+import { MapScreen } from "./pages/MapScreen";
 import { ResumeUpload } from "./pages/ResumeUpload";
 import { SkillsPick } from "./pages/SkillsPick";
 import { SkillsReview, type Profile } from "./pages/SkillsReview";
@@ -18,7 +19,7 @@ type Screen =
   | { name: "survey" }
   | { name: "pick" }
   | { name: "review"; items: ReviewItem[]; professionId?: string; back: Screen }
-  | { name: "result"; profile: Profile };
+  | { name: "map"; profile: Profile; back: Screen };
 
 export function App() {
   const [health, setHealth] = useState<Health | null>(null);
@@ -77,20 +78,11 @@ export function App() {
           initial={screen.items}
           professionId={screen.professionId}
           onBack={() => setScreen(screen.back)}
-          onDone={(profile) => setScreen({ name: "result", profile })}
+          onDone={(profile) => setScreen({ name: "map", profile, back: screen })}
         />
       )}
-      {screen.name === "result" && (
-        <main className="page narrow">
-          <h1>Навыки сохранены</h1>
-          <p className="lead">
-            Отмечено навыков: {screen.profile.skills.length}. Карту по ним соберём на неделе 4 — экран карты уже в работе.
-          </p>
-          <button className="link" type="button" onClick={toChoice}>
-            ← Начать заново
-          </button>
-        </main>
-      )}
+      {/* Пока карта демо: profile передадим в построение карты на неделе 4 */}
+      {screen.name === "map" && <MapScreen onBack={() => setScreen(screen.back)} />}
       <footer className="footer">
         API:{" "}
         {health

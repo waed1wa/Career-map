@@ -9,7 +9,7 @@ const STATUS_LABEL: Record<StepStatus, string> = {
   todo: "Дальше",
 };
 
-// Спринт 0: карта списком. В спринте 3 заменим на граф на React Flow (@xyflow/react).
+// Пример карты на лендинге — короткий список без раскрывающихся карточек (экран карты — pages/MapScreen).
 export function DemoMap() {
   const [map, setMap] = useState<CareerMap | null>(null);
   const [error, setError] = useState(false);
