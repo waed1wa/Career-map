@@ -71,3 +71,15 @@ h3 { font-size: 17px; }
 .success { color: #067647; margin: 0; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .page > .link:first-child { display: inline-block; margin-bottom: 16px; }
+
+/* Опрос, загрузка резюме, проверка навыков */
+.question { font-size: 22px; margin: 4px 0; }
+.choice legend { margin-bottom: 8px; padding: 0; }
+.choice__card--short { grid-template-columns: auto 1fr; align-items: center; }
+.choice__card--short input { grid-row: auto; margin-top: 0; }
+.skills-grid { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+.consent { display: flex; gap: 10px; align-items: flex-start; margin: var(--gap) 0; }
+.consent input { margin-top: 4px; accent-color: var(--c-primary); }
+.add-skill { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: var(--gap); }
+.add-skill label { font-weight: 600; width: 100%; }
+.add-skill select { font: inherit; padding: 8px; border: 1px solid var(--c-line); border-radius: 8px; max-width: 100%; }
