@@ -37,15 +37,25 @@ celery_app.conf.update(
 
 
 @celery_app.task(name="app.worker.build_map")
-def build_map(profession_id: str, skills: list[str]) -> dict[str, object]:
+def build_map(profession_id: str, skills: list[str], user_id: str | None = None) -> dict[str, object]:
     """Строит карту в фоне, чтобы API не ждал LLM (НФТ: карта за 30 секунд).
 
     Шаги и материалы — из справочника, пояснения — из кэша в Redis или от LLM (Р-5).
+    Если студент вошёл, карта сохраняется новой версией; карту гостя не храним.
     """
     catalog = get_catalog()
     explainer = CachedExplainer(build_gateway(), RedisCache(settings.redis_url))
     career_map = MapBuilder(catalog, explainer).build(profession_id, {SkillId(s) for s in skills})
-    return map_to_dict(career_map, catalog.profession(profession_id).title)
+    content = map_to_dict(career_map, catalog.profession(profession_id).title)
+    if user_id:
+        from app.core.db import SessionLocal
+        from app.modules.career_map.jobs import save_version
+        from app.modules.career_map.sql_repo import SqlMapRepository
+
+        with SessionLocal() as session:
+            saved = save_version(SqlMapRepository(session), user_id, profession_id, skills, content)
+        content = {**content, "version": saved.version}
+    return content
 
 
 @celery_app.task(name="app.worker.parse_resume")

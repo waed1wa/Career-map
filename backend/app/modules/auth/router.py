@@ -87,6 +87,16 @@ def current_user(service: ServiceDep, authorization: Annotated[str | None, Heade
 CurrentUser = Annotated[User, Depends(current_user)]
 
 
+def optional_user(service: ServiceDep, authorization: Annotated[str | None, Header()] = None) -> User | None:
+    """Для мест, открытых и гостю: без токена — None, с плохим токеном — всё равно 401."""
+    if not authorization:
+        return None
+    return current_user(service, authorization)
+
+
+OptionalUser = Annotated[User | None, Depends(optional_user)]
+
+
 @router.get("/me")
 def me(user: CurrentUser) -> UserOut:
     return _out(user)
