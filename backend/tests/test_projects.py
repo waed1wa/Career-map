@@ -163,3 +163,24 @@ def test_cannot_apply_to_closed_project():
 def test_cannot_apply_to_unknown_project():
     with pytest.raises(ProjectNotFoundError):
         make_service().apply(STUDENT, uuid4())
+
+
+# ---------- TC-09: заявки проекта видит только его организатор ----------
+
+
+def test_organizer_sees_applications_of_own_project():
+    service = make_service()
+    project = service.create(ORGANIZER, "Бот кафедры", DESCRIPTION, ["python"])
+    service.apply(STUDENT, project.id)
+
+    assert [a.student_id for a in service.applications_of(ORGANIZER, project.id)] == [str(STUDENT.id)]
+
+
+@pytest.mark.parametrize("who", ["other_organizer", "student"])
+def test_others_cannot_see_applications(who):
+    service = make_service()
+    project = service.create(ORGANIZER, "Бот кафедры", DESCRIPTION, ["python"])
+    viewer = user(Role.ORGANIZER) if who == "other_organizer" else STUDENT
+
+    with pytest.raises(ProjectAccessError, match="только организатор этого проекта"):
+        service.applications_of(viewer, project.id)

@@ -115,20 +115,30 @@ class SqlApplicationRepository:
         )
         self._session.commit()
 
+    def for_project(self, project_id: str) -> list[Application]:
+        rows = self._session.scalars(
+            select(ApplicationRow)
+            .where(ApplicationRow.project_id == UUID(project_id))
+            .order_by(ApplicationRow.submitted_at)
+        )
+        return [_to_application(r) for r in rows]
+
     def find(self, student_id: str, project_id: str) -> Application | None:
         row = self._session.scalar(
             select(ApplicationRow).where(
                 ApplicationRow.student_id == UUID(student_id), ApplicationRow.project_id == UUID(project_id)
             )
         )
-        if row is None:
-            return None
-        return Application(
-            id=row.id,
-            student_id=str(row.student_id),
-            project_id=str(row.project_id),
-            submitted_at=row.submitted_at,
-            status=ApplicationStatus(row.status),
-            reject_reason=row.reject_reason,
-            reminder_sent=row.reminder_sent,
-        )
+        return _to_application(row) if row else None
+
+
+def _to_application(row: ApplicationRow) -> Application:
+    return Application(
+        id=row.id,
+        student_id=str(row.student_id),
+        project_id=str(row.project_id),
+        submitted_at=row.submitted_at,
+        status=ApplicationStatus(row.status),
+        reject_reason=row.reject_reason,
+        reminder_sent=row.reminder_sent,
+    )
