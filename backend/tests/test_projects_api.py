@@ -101,3 +101,16 @@ def test_unknown_project_is_404(client):
     response = client.get("/api/projects/00000000-0000-0000-0000-000000000000")
 
     assert response.status_code == 404
+
+
+def test_only_own_organizer_sees_applications(client):
+    """TC-09: чужой организатор и студент получают 403."""
+    owner = login(client, "kafedra@mail.ru", "organizer")
+    stranger = login(client, "drugoy@mail.ru", "organizer")
+    student = login(client, "student@mail.ru", "student")
+    project_id = client.post("/api/projects", json=PROJECT, headers=owner).json()["id"]
+    client.post(f"/api/projects/{project_id}/applications", headers=student)
+
+    assert len(client.get(f"/api/projects/{project_id}/applications", headers=owner).json()) == 1
+    assert client.get(f"/api/projects/{project_id}/applications", headers=stranger).status_code == 403
+    assert client.get(f"/api/projects/{project_id}/applications", headers=student).status_code == 403

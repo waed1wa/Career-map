@@ -19,6 +19,8 @@ class ApplicationRepository(Protocol):
 
     def find(self, student_id: str, project_id: str) -> Application | None: ...
 
+    def for_project(self, project_id: str) -> list[Application]: ...
+
 
 class InMemoryProjects:
     def __init__(self) -> None:
@@ -45,3 +47,6 @@ class InMemoryApplications:
         return next(
             (a for a in self.items if a.student_id == student_id and a.project_id == project_id), None
         )
+
+    def for_project(self, project_id: str) -> list[Application]:
+        return sorted((a for a in self.items if a.project_id == project_id), key=lambda a: a.submitted_at)

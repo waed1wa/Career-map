@@ -51,6 +51,13 @@ class ProjectService:
             raise ProjectNotFoundError("Такого проекта нет")
         return project
 
+    def applications_of(self, user: User, project_id: UUID) -> list[Application]:
+        """TC-09: заявки (и данные студентов в них) видит только организатор этого проекта."""
+        project = self.get(project_id)
+        if user.role != Role.ORGANIZER or project.organizer_id != user.id:
+            raise ProjectAccessError("Заявки видит только организатор этого проекта")
+        return self._applications.for_project(str(project.id))
+
     def apply(self, user: User, project_id: UUID) -> Application:
         """Срок ответа организатора (+7 дней) ставится сразу при подаче — инвариант из архитектуры."""
         if user.role != Role.STUDENT:

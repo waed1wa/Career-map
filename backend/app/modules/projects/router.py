@@ -93,6 +93,24 @@ def get_project(project_id: UUID, service: Service, catalog: Catalog) -> dict[st
         raise _http_error(error) from error
 
 
+@router.get("/{project_id}/applications")
+def project_applications(project_id: UUID, user: CurrentUser, service: Service) -> list[dict[str, object]]:
+    """Только организатор этого проекта (TC-09). Остальным — 403, даже другим организаторам."""
+    try:
+        applications = service.applications_of(user, project_id)
+    except ProjectError as error:
+        raise _http_error(error) from error
+    return [
+        {
+            "id": str(a.id),
+            "status": a.status.value,
+            "submitted_at": a.submitted_at.isoformat(),
+            "answer_until": a.deadline.isoformat(),
+        }
+        for a in applications
+    ]
+
+
 @router.post("/{project_id}/applications", status_code=status.HTTP_201_CREATED)
 def apply(project_id: UUID, user: CurrentUser, service: Service) -> dict[str, object]:
     """Только студент. Срок ответа организатора — 7 дней, ставится сразу (ФП-6 из CJM)."""
