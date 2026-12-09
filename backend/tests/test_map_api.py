@@ -79,15 +79,26 @@ def test_guest_gets_map_through_queue(client):
 
 def test_student_map_is_saved_with_versions(client):
     headers = student(client)
-    for skills in (["git"], ["git", "linux"]):  # вторая — после «навык закрыт»
-        client.post(
-            "/api/career-map", json={"profession_id": "backend-junior", "skills": skills}, headers=headers
+    skills = ["git", "linux", "python", "oop", "sql"]
+    # После освоения HTTP API остаётся пять новых шагов, поэтому освоенный навык тоже отображается.
+    for version, known_skills, expected_status in (
+        (1, skills, "current"),
+        (2, [*skills, "http-api"], "done"),
+    ):
+        job = client.post(
+            "/api/career-map",
+            json={"profession_id": "backend-junior", "skills": known_skills},
+            headers=headers,
         )
+        assert job.status_code == 202
 
-    mine = client.get("/api/career-map/me", headers=headers).json()
+        response = client.get("/api/career-map/me", headers=headers)
+        assert response.status_code == 200
+        mine = response.json()
 
-    assert mine["version"] == 2
-    assert mine["steps"][0]["status"] == "done"
+        assert mine["version"] == version
+        statuses = {step["skill"]: step["status"] for step in mine["steps"]}
+        assert statuses["http-api"] == expected_status
 
 
 def test_bad_request_is_422(client):
