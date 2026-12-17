@@ -6,7 +6,8 @@ import { addable, addItem, selectedIds, toggleItem, type ReviewItem } from "../l
 // «Проверьте навыки»: программа может ошибиться (риск Р-6), поэтому студент всегда видит список
 // и может убрать лишнее или добавить пропущенное. Это include «Проверить навыки» в прецедентах.
 
-export type Profile = { professionId: string; skills: string[] };
+export type { Profile } from "../lib/mapProgress";
+import type { Profile } from "../lib/mapProgress";
 
 type Props = {
   initial: ReviewItem[];
