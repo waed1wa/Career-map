@@ -9,6 +9,9 @@ export type Health = {
 
 export type StepStatus = "done" | "current" | "todo";
 
+// Материалы только из справочника; платные и партнёрские помечены (неделя 4)
+export type Material = { title: string; url: string; kind: "free" | "paid" | "partner" };
+
 export type MapStep = {
   order: number;
   skill: string;
@@ -16,10 +19,13 @@ export type MapStep = {
   status: StepStatus;
   why: string;
   explanation?: string | null; // пояснение от LLM, может не прийти (LLM недоступна)
+  materials?: Material[];
 };
 
 export type CareerMap = {
   profession_id: string;
+  profession_title?: string;
+  version?: number; // есть, если студент вошёл и карта сохранена
   steps_left: number;
   steps: MapStep[];
 };
@@ -91,3 +97,18 @@ export const getResumeStatus = (jobId: string) =>
 
 export const getCatalogSkills = () => send<CatalogSkill[]>("/catalog/skills");
 export const getProfessions = () => send<Profession[]>("/catalog/professions");
+
+// ---------- неделя 4: карта через очередь ----------
+
+export type MapJobStatus =
+  | { status: "pending" }
+  | { status: "done"; map: CareerMap }
+  | { status: "failed"; error: string };
+
+export const requestMap = (professionId: string, skills: string[]) =>
+  send<{ job_id: string }>("/career-map", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ profession_id: professionId, skills }),
+  });
+export const getMapJob = (jobId: string) => send<MapJobStatus>(`/career-map/jobs/${encodeURIComponent(jobId)}`);

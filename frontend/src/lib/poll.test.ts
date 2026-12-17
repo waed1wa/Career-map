@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { ResumeStatus } from "../api/client";
-import { pollResume } from "./poll";
+import { pollJob, pollResume } from "./poll";
 
 function server(...answers: ResumeStatus[]) {
   const calls: string[] = [];
@@ -41,5 +41,14 @@ describe("pollResume", () => {
       "Разбор занимает слишком долго",
     );
     expect(s.calls.length).toBe(3);
+  });
+});
+
+describe("pollJob", () => {
+  it("свой текст ошибки, если не дождались", async () => {
+    const s = server({ status: "pending" });
+    await expect(
+      pollJob("m1", s.fetchStatus, { sleep: noWait, maxAttempts: 2, timeoutMessage: "Карта строится слишком долго" }),
+    ).rejects.toThrow("Карта строится слишком долго");
   });
 });
