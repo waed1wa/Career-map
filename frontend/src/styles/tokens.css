@@ -124,3 +124,12 @@ h3 { font-size: 17px; }
   .path__card { margin-left: 0; }
   .path__head { gap: 10px; padding: 12px; }
 }
+
+/* Карта на живых данных: материалы и «Я уже это умею» */
+.materials { margin: 4px 0 12px; padding-left: 18px; }
+.materials li { margin-bottom: 4px; }
+.materials a { color: var(--c-primary); }
+.badge { font-size: 12px; font-weight: 600; border-radius: 6px; padding: 1px 6px; background: #e7f5ec; color: #067647; }
+.badge--paid { background: #fff1e6; color: #b54708; }
+.badge--partner { background: #f2f4f7; color: var(--c-muted); }
+.btn--small { padding: 8px 14px; font-size: 14px; }

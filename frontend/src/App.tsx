@@ -81,8 +81,7 @@ export function App() {
           onDone={(profile) => setScreen({ name: "map", profile, back: screen })}
         />
       )}
-      {/* Пока карта демо: profile передадим в построение карты на неделе 4 */}
-      {screen.name === "map" && <MapScreen onBack={() => setScreen(screen.back)} />}
+      {screen.name === "map" && <MapScreen profile={screen.profile} onBack={() => setScreen(screen.back)} />}
       <footer className="footer">
         API:{" "}
         {health
