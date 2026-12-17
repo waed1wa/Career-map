@@ -9,3 +9,13 @@ __pycache__/
 node_modules/
 dist/
 .DS_Store
+.coverage
+pytest-of-*/
+
+# Runtime exports and private deployment artifacts
+*.csv
+*.pem
+*.key
+*.bak
+feedback-backup-*/
+deploy/certbot-www/
