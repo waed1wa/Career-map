@@ -1,4 +1,5 @@
 """Anonymous feedback; reading is restricted to database operators."""
+
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends
