@@ -7,6 +7,44 @@
   </head>
   <body>
     <div id="root"></div>
+    <script>
+      function startMetrika() {
+        (function(m,e,t,r,i,k,a){
+          m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+          m[i].l=1*new Date();
+          k=e.createElement(t); a=e.getElementsByTagName(t)[0];
+          k.async=1; k.src=r; a.parentNode.insertBefore(k,a);
+        })(window,document,'script',
+          'https://mc.yandex.ru/metrika/tag.js?id=114996379','ym');
+        ym(114996379,'init',{
+          clickmap:false,trackLinks:false,accurateTrackBounce:true,
+          webvisor:false,defer:true
+        });
+        ym(114996379,'hit',location.origin + location.pathname);
+      }
+      if(localStorage.getItem('analytics_consent') === 'yes') startMetrika();
+    </script>
+    <div id="analytics-banner" hidden
+      style="position:fixed;bottom:20px;left:20px;right:20px;max-width:460px;padding:20px;background:#fff;color:#172033;border:1px solid #ddd;border-radius:14px;z-index:99999;box-shadow:0 6px 30px #0002;font:14px system-ui">
+      Мы используем Яндекс Метрику для анализа посещаемости и улучшения работы сайта.
+      <div style="display:flex;gap:10px;margin-top:12px">
+        <button id="analytics-accept" style="background:#2563eb;color:white;border:0;padding:10px 18px;border-radius:8px;cursor:pointer">Принять</button>
+        <button id="analytics-decline" style="background:#eee;color:#222;border:0;padding:10px 18px;border-radius:8px;cursor:pointer">Отклонить</button>
+      </div>
+    </div>
+    <script>
+      const banner = document.getElementById('analytics-banner');
+      if(!localStorage.getItem('analytics_consent')) banner.hidden = false;
+      document.getElementById('analytics-accept').onclick = () => {
+        localStorage.setItem('analytics_consent','yes');
+        banner.hidden = true;
+        startMetrika();
+      };
+      document.getElementById('analytics-decline').onclick = () => {
+        localStorage.setItem('analytics_consent','no');
+        banner.hidden = true;
+      };
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
