@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 
 import { getHealth, type Health } from "./api/client";
+import { Feedback } from "./Feedback";
 import { fromList, fromResume, type ReviewItem } from "./lib/skillsReview";
 import { EntryChoice } from "./pages/EntryChoice";
 import { Landing } from "./pages/Landing";
@@ -22,6 +23,13 @@ type Screen =
   | { name: "map"; profile: Profile; back: Screen };
 
 export function App() {
+  const [feedback, setFeedback] = useState(() => window.location.hash === "#feedback");
+  useEffect(() => {
+    const onHashChange = () => setFeedback(window.location.hash === "#feedback");
+    window.addEventListener("hashchange", onHashChange);
+    return () => window.removeEventListener("hashchange", onHashChange);
+  }, []);
+
   const [health, setHealth] = useState<Health | null>(null);
   const [screen, setScreen] = useState<Screen>({ name: "landing" });
 
@@ -30,6 +38,8 @@ export function App() {
       .then(setHealth)
       .catch(() => setHealth(null));
   }, []);
+
+  if (feedback) return <Feedback />;
 
   const toChoice = () => setScreen({ name: "choice" });
 
@@ -83,6 +93,7 @@ export function App() {
       )}
       {screen.name === "map" && <MapScreen profile={screen.profile} onBack={() => setScreen(screen.back)} />}
       <footer className="footer">
+        <a href="#feedback">Оставить отзыв</a>{" · "}
         API:{" "}
         {health
           ? `${health.status} · база ${health.database ? "✓" : "✗"} · очередь ${health.redis ? "✓" : "✗"}`
