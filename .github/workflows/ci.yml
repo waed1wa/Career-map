@@ -42,3 +42,17 @@ jobs:
         run: npm run typecheck
       - run: npm test
       - run: npm run build
+
+  staging:
+    name: CD / Test deployment
+    needs: [backend, frontend]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Deploy and smoke-test on isolated runner
+        run: bash deploy/staging.sh
