@@ -1,0 +1,38 @@
+# Temporary automated test deployment; never use this file for production.
+# Requires Docker Compose >= 2.24.4.
+services:
+  db:
+    ports: !reset []
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?staging password required}
+  redis:
+    ports: !reset []
+  minio:
+    image: !reset null
+    build: ./storage
+    ports: !reset []
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:9000/minio/health/ready', timeout=3)"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+  api:
+    ports: !reset []
+    depends_on:
+      minio: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import json,urllib.request; assert json.load(urllib.request.urlopen('http://localhost:8000/api/health', timeout=3))['status']=='ok'"]
+      interval: 5s
+      timeout: 5s
+      retries: 36
+  worker:
+    depends_on:
+      minio: { condition: service_healthy }
+    command: celery -A app.worker worker --loglevel=warning --concurrency=2
+  beat:
+    depends_on:
+      minio: { condition: service_healthy }
+  web:
+    ports: !override ["127.0.0.1:8080:80"]
+    depends_on:
+      api: { condition: service_healthy }
